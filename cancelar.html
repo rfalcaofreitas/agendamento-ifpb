@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cancelar Agendamento</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; max-width: 500px; margin: auto; }
+    button { padding: 10px 20px; background: #d33; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    #status { margin-top: 20px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Cancelar Agendamento</h2>
+  <p id="info">Verificando agendamento...</p>
+  <button id="cancelarBtn" style="display:none;">Confirmar Cancelamento</button>
+  <p id="status"></p>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAFKTdP7EWzp6l6Ufgr6Dl3iYOn668myQQ",
+      authDomain: "agendamento-ifpb-cabedelo.firebaseapp.com",
+      projectId: "agendamento-ifpb-cabedelo",
+      appId: "1:955210480385:web:adabbc3a455923917c3900"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(location.search);
+    const id = params.get("id");
+    const info = document.getElementById("info");
+    const status = document.getElementById("status");
+    const btn = document.getElementById("cancelarBtn");
+
+    if (!id) {
+      info.textContent = "ID de agendamento não encontrado.";
+    } else {
+      const ref = doc(db, "agendamentos", id);
+      const snap = await getDoc(ref);
+
+      if (!snap.exists()) {
+        info.textContent = "Agendamento não encontrado ou já cancelado.";
+      } else {
+        const dados = snap.data();
+        info.innerHTML = `Você está prestes a cancelar o agendamento para <strong>${dados.data}</strong> às <strong>${dados.horario}</strong>.`;
+        btn.style.display = "inline-block";
+
+        btn.onclick = async () => {
+          await deleteDoc(ref);
+          btn.style.display = "none";
+          status.textContent = "✅ Agendamento cancelado com sucesso.";
+        };
+      }
+    }
+  </script>
+</body>
+</html>

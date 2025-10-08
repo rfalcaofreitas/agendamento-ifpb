@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Painel de Agendamentos</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+    th { background: #f0f0f0; }
+  </style>
+</head>
+<body>
+  <h2>Relatório de Agendamentos</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Horário</th>
+        <th>Email</th>
+        <th>Registrado em</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaAgendamentos"></tbody>
+  </table>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAFKTdP7EWzp6l6Ufgr6Dl3iYOn668myQQ",
+      authDomain: "agendamento-ifpb-cabedelo.firebaseapp.com",
+      projectId: "agendamento-ifpb-cabedelo",
+      appId: "1:955210480385:web:adabbc3a455923917c3900"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const tabela = document.getElementById("tabelaAgendamentos");
+
+    onAuthStateChanged(auth, async user => {
+      if (!user || user.email !== "admin@ifpb.edu.br") {
+        tabela.innerHTML = `<tr><td colspan="4">Acesso restrito ao administrador.</td></tr>`;
+        return;
+      }
+
+      const snapshot = await getDocs(collection(db, "agendamentos"));
+      if (snapshot.empty) {
+        tabela.innerHTML = `<tr><td colspan="4">Nenhum agendamento encontrado.</td></tr>`;
+        return;
+      }
+
+      snapshot.forEach(doc => {
+        const dados = doc.data();
+        const linha = document.createElement("tr");
+        linha.innerHTML = `
+          <td>${dados.data}</td>
+          <td>${dados.horario}</td>
+          <td>${dados.email}</td>
+          <td>${dados.timestamp?.toDate().toLocaleString("pt-BR") || "-"}</td>
+        `;
+        tabela.appendChild(linha);
+      });
+    });
+  </script>
+</body>
+</html>

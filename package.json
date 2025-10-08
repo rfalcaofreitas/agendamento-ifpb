@@ -1,0 +1,15 @@
+{
+  "name": "agendamento-cabedelo",
+  "version": "1.0.0",
+  "description": "Sistema de agendamento de consultas",
+  "main": "index.js",
+  "scripts": {
+    "test": "node testefirebase.js"
+  },
+  "author": "Rodrigo",
+  "license": "ISC",
+  "dependencies": {
+    "firebase": "^12.3.0"
+  },
+  "devDependencies": {}
+}
